@@ -37,4 +37,6 @@ public class MovieRequest {
     private String posterUrl;
 
     private String trailerUrl;
+
+    private Double rating;
 }

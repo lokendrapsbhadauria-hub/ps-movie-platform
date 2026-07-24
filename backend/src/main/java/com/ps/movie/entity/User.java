@@ -36,6 +36,10 @@ public class User {
 
     private String lastName;
 
+    @Builder.Default
+    @Column(nullable = false)
+    private String role = "ROLE_USER";
+
     private String profileImageUrl;
 
     private String city;

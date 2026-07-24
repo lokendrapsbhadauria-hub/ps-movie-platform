@@ -20,6 +20,8 @@ async function request(path, options = {}) {
 export const api = {
   register: (data) => request('/auth/register', { method: 'POST', body: JSON.stringify(data) }),
   login: (data) => request('/auth/login', { method: 'POST', body: JSON.stringify(data) }),
+  loginPartner: (data) => request('/auth/login/partner', { method: 'POST', body: JSON.stringify(data) }),
+  registerPartner: (data) => request('/auth/register/partner', { method: 'POST', body: JSON.stringify(data) }),
   profile: (userId) => request(`/auth/profile?userId=${userId}`),
 
   getMovies: (page = 0, size = 20) => request(`/movies?page=${page}&size=${size}`),
@@ -42,4 +44,25 @@ export const api = {
   cancelBooking: (id) => request(`/bookings/${id}/cancel`, { method: 'PUT' }),
   getBooking: (id) => request(`/bookings/${id}`),
   getUserBookings: () => request('/bookings/user'),
+
+  getSmartSearch: (query) => request('/search', { method: 'POST', body: JSON.stringify({ query }) }),
+
+  getAdminDashboard: () => request('/admin/dashboard'),
+  getAdminMovies: () => request('/admin/movies'),
+  createAdminMovie: (data) => request('/admin/movies', { method: 'POST', body: JSON.stringify(data) }),
+  updateAdminMovie: (id, data) => request(`/admin/movies/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteAdminMovie: (id) => request(`/admin/movies/${id}`, { method: 'DELETE' }),
+  getAdminTheatres: () => request('/admin/theatres'),
+  getAdminScreens: () => request('/admin/screens'),
+  getAdminShows: () => request('/admin/shows'),
+  getAdminPartners: () => request('/admin/partners'),
+  verifyAdminPartner: (id) => request(`/admin/partners/${id}/verify`, { method: 'PUT' }),
+  createAdminPartner: (data) => request('/admin/partners', { method: 'POST', body: JSON.stringify(data) }),
+  getAdminBookings: () => request('/admin/bookings'),
+
+  getPartnerDashboard: () => request('/partner/dashboard'),
+  getPartnerTheatres: () => request('/partner/theatres'),
+  getPartnerScreens: () => request('/partner/screens'),
+  getPartnerShows: () => request('/partner/shows'),
+  getPartnerBookings: () => request('/partner/bookings'),
 };

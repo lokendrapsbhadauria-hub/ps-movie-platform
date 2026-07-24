@@ -56,6 +56,12 @@ app:
   ai:
     recommendation-enabled: true
 
+# LLM Configuration (Groq free tier - https://console.groq.com)
+llm:
+  api-url: https://api.groq.com/openai/v1/chat/completions
+  api-key: ${LLM_API_KEY:}
+  model: llama3-8b-8192
+
 # Logging
 logging:
   level:

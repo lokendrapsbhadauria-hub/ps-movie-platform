@@ -39,6 +39,7 @@ public class SecurityConfig {
                 .requestMatchers("/screens/**").permitAll()
                 .requestMatchers("/theatres/**").permitAll()
                 .requestMatchers("/recommendations/**").permitAll()
+                .requestMatchers("/search/**").permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/partner/**").hasRole("PARTNER")
                 .requestMatchers(HttpMethod.POST, "/bookings/**").authenticated()

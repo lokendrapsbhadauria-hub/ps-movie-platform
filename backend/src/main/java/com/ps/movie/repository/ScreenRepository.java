@@ -10,4 +10,5 @@ import java.util.UUID;
 @Repository
 public interface ScreenRepository extends JpaRepository<Screen, UUID> {
     List<Screen> findByTheatreIdAndIsActiveTrue(UUID theatreId);
+    List<Screen> findByTheatreIdIn(List<UUID> theatreIds);
 }

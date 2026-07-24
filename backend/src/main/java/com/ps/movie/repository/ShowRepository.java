@@ -26,4 +26,5 @@ public interface ShowRepository extends JpaRepository<Show, UUID> {
     List<Show> findShowsByPartnerAndDateRange(@Param("partnerId") UUID partnerId,
                                              @Param("startDate") LocalDate startDate,
                                              @Param("endDate") LocalDate endDate);
+    List<Show> findByScreenTheatreIdIn(List<UUID> theatreIds);
 }

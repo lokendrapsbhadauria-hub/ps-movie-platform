@@ -16,8 +16,16 @@ export default function Navbar() {
       <div className="nav-links">
         {user ? (
           <>
-            <Link to="/bookings">My Bookings</Link>
-            <span className="user-name">{user.firstName}</span>
+            {user.role === 'ROLE_ADMIN' && (
+              <Link to="/admin" className="btn btn-sm" style={{ marginRight: '0.5rem' }}>Admin Panel</Link>
+            )}
+            {user.role === 'ROLE_PARTNER' && (
+              <Link to="/partner" className="btn btn-sm" style={{ marginRight: '0.5rem' }}>Partner Dashboard</Link>
+            )}
+            {(!user.role || user.role === 'ROLE_USER') && (
+              <Link to="/bookings" style={{ marginRight: '0.5rem' }}>My Bookings</Link>
+            )}
+            <span className="user-name">{user.firstName || user.email}</span>
             <button onClick={handleLogout} className="btn btn-sm">Logout</button>
           </>
         ) : (

@@ -24,5 +24,6 @@ public class MovieResponse {
     private String posterUrl;
     private String trailerUrl;
     private Double rating;
+    private Boolean isActive;
     private List<ShowResponse> shows;
 }

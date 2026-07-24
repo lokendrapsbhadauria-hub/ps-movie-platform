@@ -35,6 +35,21 @@ public class AuthController {
         return ResponseEntity.ok(ApiResponse.success("Login successful", response));
     }
 
+    @PostMapping("/login/partner")
+    @Operation(summary = "Login as theatre partner")
+    public ResponseEntity<ApiResponse<AuthResponse>> loginPartner(@Valid @RequestBody LoginRequest request) {
+        AuthResponse response = authService.loginPartner(request);
+        return ResponseEntity.ok(ApiResponse.success("Partner login successful", response));
+    }
+
+    @PostMapping("/register/partner")
+    @Operation(summary = "Register as a theatre partner")
+    public ResponseEntity<ApiResponse<AuthResponse>> registerPartner(@Valid @RequestBody PartnerRegisterRequest request) {
+        AuthResponse response = authService.registerPartner(request);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponse.success("Partner registration successful", response));
+    }
+
     @GetMapping("/profile")
     @Operation(summary = "Get user profile")
     public ResponseEntity<ApiResponse<UserResponse>> getProfile(@RequestParam UUID userId) {

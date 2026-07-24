@@ -1,6 +1,7 @@
 package com.ps.movie.repository;
 
 import com.ps.movie.entity.Booking;
+import com.ps.movie.entity.Show;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -24,4 +25,5 @@ public interface BookingRepository extends JpaRepository<Booking, UUID> {
     
     @Query("SELECT COUNT(b) FROM Booking b WHERE b.show.id = :showId AND b.status = 'CONFIRMED'")
     Long countConfirmedBookingsByShowId(@Param("showId") UUID showId);
+    List<Booking> findByShowIn(List<Show> shows);
 }

@@ -1,13 +1,13 @@
 -- Seed Data for PS Movie Platform
 
 -- Admin User (password: admin123)
-INSERT INTO users (id, email, phone, password_hash, first_name, last_name, city, is_verified, is_active, created_at, updated_at)
-VALUES ('a0000000-0000-0000-0000-000000000001', 'admin@psmovies.com', '9999999999', '$2b$12$DBtAiodE9uBxEsQLcoL4CebPBXaIRTUhE2sQOnKSkI5CC1RR12O7q', 'Admin', 'PS Movies', 'Delhi', true, true, NOW(), NOW())
+INSERT INTO users (id, email, phone, password_hash, first_name, last_name, city, role, is_verified, is_active, created_at, updated_at)
+VALUES ('a0000000-0000-0000-0000-000000000001', 'admin@psmovies.com', '9999999999', '$2b$12$DBtAiodE9uBxEsQLcoL4CebPBXaIRTUhE2sQOnKSkI5CC1RR12O7q', 'Admin', 'PS Movies', 'Delhi', 'ROLE_ADMIN', true, true, NOW(), NOW())
 ON CONFLICT (id) DO NOTHING;
 
 -- Theatre Partner (password: partner123)
-INSERT INTO users (id, email, phone, password_hash, first_name, last_name, city, is_verified, is_active, created_at, updated_at)
-VALUES ('a0000000-0000-0000-0000-000000000002', 'partner@psmovies.com', '9888888888', '$2b$12$9MEY2HwGouxg8m2HvNn91egyBX1EkR0ufHVl5vRVKWV2C91bjlk5y', 'Rajesh', 'Kumar', 'Delhi', true, true, NOW(), NOW())
+INSERT INTO users (id, email, phone, password_hash, first_name, last_name, city, role, is_verified, is_active, created_at, updated_at)
+VALUES ('a0000000-0000-0000-0000-000000000002', 'partner@psmovies.com', '9888888888', '$2b$12$9MEY2HwGouxg8m2HvNn91egyBX1EkR0ufHVl5vRVKWV2C91bjlk5y', 'Rajesh', 'Kumar', 'Delhi', 'ROLE_PARTNER', true, true, NOW(), NOW())
 ON CONFLICT (id) DO NOTHING;
 
 -- Theatre Partner entry

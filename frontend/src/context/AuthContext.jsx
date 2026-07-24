@@ -27,6 +27,14 @@ export function AuthProvider({ children }) {
     setUser(d.user);
   };
 
+  const loginPartner = async (email, password) => {
+    const res = await api.loginPartner({ email, password });
+    const d = res.data;
+    localStorage.setItem('token', d.token);
+    localStorage.setItem('user', JSON.stringify(d.user));
+    setUser(d.user);
+  };
+
   const register = async (data) => {
     const res = await api.register(data);
     const d = res.data;
@@ -42,7 +50,7 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, loginPartner, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

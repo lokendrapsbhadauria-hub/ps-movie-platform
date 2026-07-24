@@ -2,9 +2,11 @@ package com.ps.movie.service;
 
 import com.ps.movie.config.JwtTokenProvider;
 import com.ps.movie.dto.*;
+import com.ps.movie.entity.TheatrePartner;
 import com.ps.movie.entity.User;
 import com.ps.movie.exception.BadRequestException;
 import com.ps.movie.exception.ResourceNotFoundException;
+import com.ps.movie.repository.TheatrePartnerRepository;
 import com.ps.movie.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -14,6 +16,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -21,6 +25,7 @@ import java.util.UUID;
 public class AuthService {
 
     private final UserRepository userRepository;
+    private final TheatrePartnerRepository partnerRepository;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtTokenProvider tokenProvider;
@@ -66,8 +71,16 @@ public class AuthService {
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        String token = tokenProvider.generateToken(user.getId(), user.getEmail(), "ROLE_USER");
+        String role = user.getRole() != null ? user.getRole() : "ROLE_USER";
+        String token = tokenProvider.generateToken(user.getId(), user.getEmail(), role);
         String refreshToken = tokenProvider.generateRefreshToken(user.getId());
+
+        Map<String, Object> userData = new HashMap<>();
+        userData.put("id", user.getId().toString());
+        userData.put("email", user.getEmail());
+        userData.put("firstName", user.getFirstName());
+        userData.put("lastName", user.getLastName());
+        userData.put("role", "ROLE_USER");
 
         return AuthResponse.builder()
                 .token(token)
@@ -78,10 +91,73 @@ public class AuthService {
                 .build();
     }
 
+    public AuthResponse loginPartner(LoginRequest request) {
+        TheatrePartner partner = partnerRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new ResourceNotFoundException("Partner not found"));
+
+        if (!passwordEncoder.matches(request.getPassword(), partner.getPasswordHash())) {
+            throw new BadRequestException("Invalid credentials");
+        }
+
+        String token = tokenProvider.generateToken(partner.getId(), partner.getEmail(), "ROLE_PARTNER");
+
+        Map<String, Object> partnerData = new HashMap<>();
+        partnerData.put("id", partner.getId().toString());
+        partnerData.put("email", partner.getEmail());
+        partnerData.put("companyName", partner.getCompanyName());
+        partnerData.put("role", "ROLE_PARTNER");
+
+        return AuthResponse.builder()
+                .token(token)
+                .tokenType("Bearer")
+                .expiresIn(86400000L)
+                .user(UserResponse.builder()
+                        .id(partner.getId().toString())
+                        .email(partner.getEmail())
+                        .firstName(partner.getContactPerson())
+                        .lastName(partner.getCompanyName())
+                        .build())
+                .build();
+    }
+
     public UserResponse getUserProfile(UUID userId) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
         return mapToUserResponse(user);
+    }
+
+    @Transactional
+    public AuthResponse registerPartner(PartnerRegisterRequest request) {
+        if (partnerRepository.findByEmail(request.getEmail()).isPresent()) {
+            throw new BadRequestException("Partner email already registered");
+        }
+
+        TheatrePartner partner = TheatrePartner.builder()
+                .companyName(request.getCompanyName())
+                .contactPerson(request.getContactPerson())
+                .email(request.getEmail())
+                .phone(request.getPhone())
+                .passwordHash(passwordEncoder.encode(request.getPassword()))
+                .commissionRate(request.getCommissionRate() != null ? request.getCommissionRate() : new java.math.BigDecimal("10.00"))
+                .isVerified(false)
+                .isActive(true)
+                .build();
+
+        partner = partnerRepository.save(partner);
+
+        String token = tokenProvider.generateToken(partner.getId(), partner.getEmail(), "ROLE_PARTNER");
+
+        return AuthResponse.builder()
+                .token(token)
+                .tokenType("Bearer")
+                .expiresIn(86400000L)
+                .user(UserResponse.builder()
+                        .id(partner.getId().toString())
+                        .email(partner.getEmail())
+                        .firstName(partner.getContactPerson())
+                        .lastName(partner.getCompanyName())
+                        .build())
+                .build();
     }
 
     private UserResponse mapToUserResponse(User user) {

@@ -13,6 +13,7 @@ import java.util.UUID;
 public interface TheatreRepository extends JpaRepository<Theatre, UUID> {
     List<Theatre> findByPartnerIdAndIsActiveTrue(UUID partnerId);
     List<Theatre> findByCityIdAndIsActiveTrue(UUID cityId);
+    List<Theatre> findByPartnerId(UUID partnerId);
     
     @Query("SELECT t FROM Theatre t WHERE t.city.id = :cityId AND t.isActive = true " +
            "AND EXISTS (SELECT m FROM Movie m WHERE m.id = :movieId AND m.isActive = true " +

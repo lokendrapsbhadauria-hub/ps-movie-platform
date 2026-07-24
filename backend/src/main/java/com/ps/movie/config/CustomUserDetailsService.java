@@ -24,7 +24,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         // Try to find as customer first
         return userRepository.findByEmail(email)
-                .map(user -> buildUserDetails(user, "ROLE_USER"))
+                .map(user -> buildUserDetails(user, user.getRole() != null ? user.getRole() : "ROLE_USER"))
                 .orElseGet(() -> partnerRepository.findByEmail(email)
                         .map(partner -> buildPartnerDetails(partner))
                         .orElseThrow(() -> new UsernameNotFoundException("User not found: " + email)));
