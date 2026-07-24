@@ -1,0 +1,84 @@
+services:
+  # Application
+  app:
+    build:
+      context: ../backend
+      dockerfile: ../docker/Dockerfile
+    container_name: ps_movie_app
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/ps_movie_db
+      SPRING_DATASOURCE_USERNAME: ps_admin
+      SPRING_DATASOURCE_PASSWORD: ps_secure_password_123
+      SPRING_REDIS_HOST: redis
+      SPRING_REDIS_PASSWORD: redis_password_123
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_USERNAME: ps_rabbit
+      SPRING_RABBITMQ_PASSWORD: ps_rabbit_password
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_started
+
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: ps_movie_db
+    environment:
+      POSTGRES_DB: ps_movie_db
+      POSTGRES_USER: ps_admin
+      POSTGRES_PASSWORD: ps_secure_password_123
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ps_admin -d ps_movie_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis for Caching
+  redis:
+    image: redis:7-alpine
+    container_name: ps_redis
+    ports:
+      - "6379:6379"
+    command: redis-server --requirepass redis_password_123
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "redis_password_123", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Frontend
+  frontend:
+    build:
+      context: ../frontend
+    container_name: ps_movie_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - app
+
+  # RabbitMQ for Message Queue
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: ps_rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ps_rabbit
+      RABBITMQ_DEFAULT_PASS: ps_rabbit_password
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+
+volumes:
+  postgres_data:
+  redis_data:
