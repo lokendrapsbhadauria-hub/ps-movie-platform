@@ -45,6 +45,23 @@ public class Theatre {
     @Column(nullable = false)
     private Integer totalScreens = 1;
 
+    // ── Integration Config ──────────────────────────────────────
+
+    @Column(nullable = false)
+    private String integrationType = "MANAGED";
+
+    private String partnerBaseUrl;
+
+    private String partnerApiKey;
+
+    private String partnerAuthType;
+
+    private String partnerWebhookUrl;
+
+    private Integer timeoutSeconds = 10;
+
+    private Integer retryAttempts = 3;
+
     @Column(nullable = false)
     private Boolean isActive = true;
 

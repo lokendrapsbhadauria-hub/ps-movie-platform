@@ -39,6 +39,11 @@ export const api = {
     return request(path);
   },
 
+  lockSeats: (data) => request('/locks', { method: 'POST', body: JSON.stringify(data) }),
+  releaseSeats: (data) => request('/locks', { method: 'DELETE', body: JSON.stringify(data) }),
+  getSeatAvailability: (showId) => request(`/locks/show/${showId}`),
+  getLockedSeats: (showId) => request(`/locks/show/${showId}/locked`),
+
   createBooking: (data) => request('/bookings', { method: 'POST', body: JSON.stringify(data) }),
   confirmBooking: (id, paymentId) => request(`/bookings/${id}/confirm?paymentId=${paymentId}`, { method: 'PUT' }),
   cancelBooking: (id) => request(`/bookings/${id}/cancel`, { method: 'PUT' }),

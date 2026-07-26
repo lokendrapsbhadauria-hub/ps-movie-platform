@@ -29,16 +29,16 @@ VALUES ('c0000000-0000-0000-0000-000000000003', 'Bangalore', 'Karnataka', 'India
 ON CONFLICT (id) DO NOTHING;
 
 -- Theatres
-INSERT INTO theatres (id, partner_id, city_id, name, address, latitude, longitude, contact_phone, total_screens, is_active, created_at, updated_at)
-VALUES ('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'PVR Select Citywalk', 'A-2, Press Enclave Marg, Saket, New Delhi', 28.5289, 77.2190, '01112345678', 4, true, NOW(), NOW())
+INSERT INTO theatres (id, partner_id, city_id, name, address, latitude, longitude, contact_phone, total_screens, integration_type, timeout_seconds, retry_attempts, is_active, created_at, updated_at)
+VALUES ('d0000000-0000-0000-0000-000000000001', 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'PVR Select Citywalk', 'A-2, Press Enclave Marg, Saket, New Delhi', 28.5289, 77.2190, '01112345678', 4, 'MANAGED', 10, 3, true, NOW(), NOW())
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO theatres (id, partner_id, city_id, name, address, latitude, longitude, contact_phone, total_screens, is_active, created_at, updated_at)
-VALUES ('d0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'INOX Nehru Place', 'Epicentre, Hospitality District, New Delhi', 28.5491, 77.2534, '01112345679', 3, true, NOW(), NOW())
+INSERT INTO theatres (id, partner_id, city_id, name, address, latitude, longitude, contact_phone, total_screens, integration_type, timeout_seconds, retry_attempts, is_active, created_at, updated_at)
+VALUES ('d0000000-0000-0000-0000-000000000002', 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000001', 'INOX Nehru Place', 'Epicentre, Hospitality District, New Delhi', 28.5491, 77.2534, '01112345679', 3, 'MANAGED', 10, 3, true, NOW(), NOW())
 ON CONFLICT (id) DO NOTHING;
 
-INSERT INTO theatres (id, partner_id, city_id, name, address, latitude, longitude, contact_phone, total_screens, is_active, created_at, updated_at)
-VALUES ('d0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000002', 'PVR Phoenix Mall', 'Senapati Bapat Marg, Lower Parel, Mumbai', 19.0131, 72.8573, '02212345678', 5, true, NOW(), NOW())
+INSERT INTO theatres (id, partner_id, city_id, name, address, latitude, longitude, contact_phone, total_screens, integration_type, timeout_seconds, retry_attempts, is_active, created_at, updated_at)
+VALUES ('d0000000-0000-0000-0000-000000000003', 'b0000000-0000-0000-0000-000000000001', 'c0000000-0000-0000-0000-000000000002', 'PVR Phoenix Mall', 'Senapati Bapat Marg, Lower Parel, Mumbai', 19.0131, 72.8573, '02212345678', 5, 'MANAGED', 10, 3, true, NOW(), NOW())
 ON CONFLICT (id) DO NOTHING;
 
 -- Screens

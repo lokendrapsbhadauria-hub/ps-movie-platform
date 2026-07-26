@@ -15,5 +15,7 @@ public class BookingRequest {
     @NotNull(message = "Seat IDs are required")
     private List<UUID> seatIds;
 
+    private String lockId;
+
     private String paymentMethod;
 }

@@ -22,6 +22,10 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
         format_sql: true
+
+  flyway:
+    enabled: false
+    baseline-on-migrate: true
   
   data:
     redis:
@@ -34,6 +38,21 @@ spring:
     port: 5672
     username: ps_rabbit
     password: ps_rabbit_password
+
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: ps-movie-platform
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      auto-offset-reset: earliest
+      properties:
+        spring.json.trusted.packages: "com.ps.movie.event,java.util"
+    listener:
+      ack-mode: manual
 
 server:
   port: 8080
@@ -51,16 +70,30 @@ app:
   booking:
     timeout-minutes: 10
     max-seats-per-booking: 10
+    lock-ttl-minutes: 5
   payment:
     convenience-fee-percent: 2.5
   ai:
     recommendation-enabled: true
 
-# LLM Configuration (Groq free tier - https://console.groq.com)
+# LLM Configuration (Groq free tier)
 llm:
   api-url: https://api.groq.com/openai/v1/chat/completions
   api-key: ${LLM_API_KEY:}
   model: llama3-8b-8192
+
+# Actuator / Monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      application: ps-movie-platform
 
 # Logging
 logging:
@@ -88,3 +121,7 @@ spring:
   rabbitmq:
     host: rabbitmq
     port: 5672
+    username: ps_rabbit
+    password: ps_rabbit_password
+  kafka:
+    bootstrap-servers: kafka:9092

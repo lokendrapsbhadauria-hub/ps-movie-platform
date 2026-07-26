@@ -163,3 +163,53 @@ h2 { font-size: 1.3rem; margin: 24px 0 12px; color: var(--text-muted); }
 .status { font-size: 0.85rem; font-weight: 600; text-transform: uppercase; }
 .booking-details p { font-size: 0.9rem; color: var(--text-muted); margin-bottom: 4px; }
 .empty { text-align: center; padding: 40px; color: var(--text-muted); }
+
+/* Seat Lock Timer */
+.lock-timer-banner {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  padding: 12px 20px; margin-bottom: 16px;
+  background: linear-gradient(135deg, #1a3a1a 0%, #2d1a1a 100%);
+  border: 1px solid #e74c3c; border-radius: var(--radius);
+  color: #fff; font-size: 0.95rem;
+  animation: pulse-border 2s ease-in-out infinite;
+}
+.lock-icon { font-size: 1.2rem; }
+.lock-seats { font-size: 0.85rem; color: var(--accent); font-weight: 600; }
+
+@keyframes pulse-border {
+  0%, 100% { border-color: #e74c3c; }
+  50% { border-color: #f39c12; }
+}
+
+.seat.locked {
+  background: #4a2020; border-color: #e74c3c !important; cursor: not-allowed; opacity: 0.6;
+  position: relative;
+}
+
+/* Price Breakdown */
+.price-breakdown {
+  text-align: left; margin: 12px 0; padding: 12px;
+  background: var(--surface2); border-radius: var(--radius);
+}
+.price-row {
+  display: flex; justify-content: space-between; padding: 4px 0;
+  font-size: 0.9rem; color: var(--text-muted);
+}
+.price-row.total {
+  border-top: 1px solid var(--border); margin-top: 8px; padding-top: 8px;
+  font-size: 1.1rem; font-weight: 700; color: var(--accent);
+}
+
+/* Lock Actions */
+.lock-actions {
+  display: flex; gap: 12px; justify-content: center; margin-top: 16px;
+}
+.btn-success {
+  background: #27ae60; border-color: #27ae60; color: #fff; padding: 10px 24px;
+}
+.btn-success:hover { background: #219a52; }
+.btn-secondary {
+  background: var(--surface2); border-color: var(--border); color: var(--text);
+  padding: 10px 24px;
+}
+.btn-secondary:hover { background: var(--border); }

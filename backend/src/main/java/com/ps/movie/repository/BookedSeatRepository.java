@@ -17,4 +17,7 @@ public interface BookedSeatRepository extends JpaRepository<BookedSeat, UUID> {
     List<UUID> findBookedSeatIdsByShowId(@Param("showId") UUID showId);
     
     List<BookedSeat> findByBookingId(UUID bookingId);
+
+    @Query("SELECT bs FROM BookedSeat bs WHERE bs.booking.show.id = :showId")
+    List<BookedSeat> findByShowId(@Param("showId") UUID showId);
 }

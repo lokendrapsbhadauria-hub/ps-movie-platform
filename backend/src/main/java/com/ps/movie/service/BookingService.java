@@ -1,16 +1,19 @@
 package com.ps.movie.service;
 
-import com.ps.movie.config.JwtTokenProvider;
 import com.ps.movie.dto.BookingRequest;
 import com.ps.movie.dto.BookingResponse;
 import com.ps.movie.dto.SeatResponse;
 import com.ps.movie.entity.*;
+import com.ps.movie.event.BookingEvent;
+import com.ps.movie.event.NotificationEvent;
+import com.ps.movie.event.PaymentEvent;
 import com.ps.movie.exception.BadRequestException;
 import com.ps.movie.exception.BookingException;
 import com.ps.movie.exception.ResourceNotFoundException;
 import com.ps.movie.exception.SeatUnavailableException;
 import com.ps.movie.repository.*;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +26,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class BookingService {
 
     private final BookingRepository bookingRepository;
@@ -30,6 +34,7 @@ public class BookingService {
     private final ShowRepository showRepository;
     private final SeatLayoutRepository seatLayoutRepository;
     private final UserRepository userRepository;
+    private final MessageProducer messageProducer;
 
     @Value("${app.booking.timeout-minutes:10}")
     private int bookingTimeoutMinutes;
@@ -71,10 +76,12 @@ public class BookingService {
 
         BigDecimal totalAmount = BigDecimal.ZERO;
         List<BookedSeat> bookedSeats = new ArrayList<>();
+        List<String> seatLabels = new ArrayList<>();
 
         for (SeatLayout seat : seats) {
             BigDecimal seatPrice = show.getBasePrice().multiply(seat.getPriceMultiplier());
             totalAmount = totalAmount.add(seatPrice);
+            seatLabels.add(seat.getRowLabel() + seat.getSeatNumber());
 
             BookedSeat bookedSeat = BookedSeat.builder()
                     .seat(seat)
@@ -111,7 +118,25 @@ public class BookingService {
         bookedSeatRepository.saveAll(bookedSeats);
 
         booking.setBookedSeats(bookedSeats);
-        bookingRepository.save(booking);
+        booking = bookingRepository.save(booking);
+
+        try {
+            messageProducer.sendBookingEvent("CREATED", BookingEvent.builder()
+                    .bookingId(booking.getId())
+                    .bookingReference(bookingReference)
+                    .userId(userId)
+                    .userEmail(user.getEmail())
+                    .showId(show.getId())
+                    .movieTitle(show.getMovie().getTitle())
+                    .theatreName(show.getScreen().getTheatre().getName())
+                    .seatLabels(seatLabels)
+                    .totalAmount(totalAmount)
+                    .finalAmount(finalAmount)
+                    .status("PENDING")
+                    .build());
+        } catch (Exception e) {
+            log.warn("Failed to send booking created event: {}", e.getMessage());
+        }
 
         return mapToBookingResponse(booking);
     }
@@ -137,6 +162,52 @@ public class BookingService {
                 seat.setStatus(BookedSeat.BookedSeatStatus.CONFIRMED));
 
         booking = bookingRepository.save(booking);
+
+        try {
+            List<String> seatLabels = booking.getBookedSeats().stream()
+                    .map(bs -> bs.getSeat().getRowLabel() + bs.getSeat().getSeatNumber())
+                    .collect(Collectors.toList());
+
+            messageProducer.sendBookingEvent("CONFIRMED", BookingEvent.builder()
+                    .bookingId(booking.getId())
+                    .bookingReference(booking.getBookingReference())
+                    .userId(booking.getUser().getId())
+                    .userEmail(booking.getUser().getEmail())
+                    .showId(booking.getShow().getId())
+                    .movieTitle(booking.getShow().getMovie().getTitle())
+                    .theatreName(booking.getShow().getScreen().getTheatre().getName())
+                    .seatLabels(seatLabels)
+                    .totalAmount(booking.getTotalAmount())
+                    .finalAmount(booking.getFinalAmount())
+                    .status("CONFIRMED")
+                    .paymentId(paymentId)
+                    .build());
+
+            messageProducer.sendNotificationEvent(NotificationEvent.builder()
+                    .type("BOOKING_CONFIRMED")
+                    .userId(booking.getUser().getId())
+                    .userEmail(booking.getUser().getEmail())
+                    .subject("Booking Confirmed - " + booking.getBookingReference())
+                    .message("Your booking for " + booking.getShow().getMovie().getTitle()
+                            + " at " + booking.getShow().getScreen().getTheatre().getName()
+                            + " has been confirmed. Seats: " + String.join(", ", seatLabels))
+                    .channel("EMAIL")
+                    .build());
+
+            messageProducer.sendPaymentEvent("PAYMENT_SUCCESS", PaymentEvent.builder()
+                    .eventType("PAYMENT_SUCCESS")
+                    .bookingId(booking.getId())
+                    .bookingReference(booking.getBookingReference())
+                    .userId(booking.getUser().getId())
+                    .amount(booking.getFinalAmount())
+                    .paymentMethod("CARD")
+                    .transactionId(paymentId)
+                    .status("SUCCESS")
+                    .build());
+        } catch (Exception e) {
+            log.warn("Failed to send booking confirmed events: {}", e.getMessage());
+        }
+
         return mapToBookingResponse(booking);
     }
 
@@ -156,6 +227,32 @@ public class BookingService {
                 seat.setStatus(BookedSeat.BookedSeatStatus.CANCELLED));
 
         booking = bookingRepository.save(booking);
+
+        try {
+            messageProducer.sendBookingEvent("CANCELLED", BookingEvent.builder()
+                    .bookingId(booking.getId())
+                    .bookingReference(booking.getBookingReference())
+                    .userId(booking.getUser().getId())
+                    .userEmail(booking.getUser().getEmail())
+                    .showId(booking.getShow().getId())
+                    .movieTitle(booking.getShow().getMovie().getTitle())
+                    .finalAmount(booking.getFinalAmount())
+                    .status("CANCELLED")
+                    .message("Booking " + booking.getBookingReference() + " cancelled")
+                    .build());
+
+            messageProducer.sendNotificationEvent(NotificationEvent.builder()
+                    .type("BOOKING_CANCELLED")
+                    .userId(booking.getUser().getId())
+                    .userEmail(booking.getUser().getEmail())
+                    .subject("Booking Cancelled - " + booking.getBookingReference())
+                    .message("Your booking " + booking.getBookingReference() + " has been cancelled.")
+                    .channel("EMAIL")
+                    .build());
+        } catch (Exception e) {
+            log.warn("Failed to send booking cancelled events: {}", e.getMessage());
+        }
+
         return mapToBookingResponse(booking);
     }
 
